@@ -1,0 +1,26 @@
+# KJV Bible (stage 1)
+Free, no ads, offline. Not yet compiled or device-tested.
+
+## Build the APK on GitHub (no computer setup)
+1. Create a repository and upload everything in this folder, including the hidden .github folder.
+2. Actions tab > Build APK > Run workflow.
+3. Download the kjv-bible-apk artifact, unzip, open app-release.apk on your phone and allow installing from that source.
+
+On a computer: run the same three flutter commands listed in .github/workflows/apk.yml.
+
+This test build uses a temporary debug signing key: a newer build may require uninstalling first, which erases bookmarks and notes. Set up a permanent key before sharing.
+
+## Files
+lib/main.dart (theme), lib/data.dart (text and local storage), lib/screens.dart (screens), assets/kjv.json (Bible).
+
+## Text
+From github.com/aruljohn/Bible-kjv (MIT). KJV is public domain in most countries; in the UK it is under Crown rights. Proofread against a second source before release.
+
+## Plan
+1 Reader, search, bookmarks, highlights, notes, verse of the day (this stage)
+2 SQLite, multi-select, collections, history
+3 Reading plans, streaks, reminders
+4 Prayer journal, devotionals
+5 Quizzes, crossword, memorisation, topics, characters
+6 Audio (needs verified public-domain recordings), background playback, downloads
+7 Icon, splash, signing, testing, performance

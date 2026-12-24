@@ -1,0 +1,254 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+import 'data.dart';
+
+void open(BuildContext c, Ref r) =>
+    Navigator.push(c, MaterialPageRoute(builder: (_) => Reader(r)));
+
+Widget verseTile(BuildContext c, Ref r) => ListTile(
+      title: Text(store.title(r)),
+      subtitle: Text([store.text(r), if (store.notes[r.key] != null) 'Note: ${store.notes[r.key]}'].join('\n')),
+      onTap: () => open(c, r),
+    );
+
+class Shell extends StatefulWidget {
+  const Shell({super.key});
+  @override
+  State<Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<Shell> {
+  int tab = 0;
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        final saved = {...store.marks, ...store.highlights.keys, ...store.notes.keys}.toList();
+        final pages = [
+          ListView(padding: const EdgeInsets.all(12), children: [
+            Card(child: Column(children: [
+              const Padding(padding: EdgeInsets.only(top: 12), child: Text('Verse of the Day')),
+              verseTile(context, store.verseOfDay()),
+            ])),
+            Card(child: ListTile(
+              leading: const Icon(Icons.auto_stories),
+              title: const Text('Continue reading'),
+              subtitle: Text('${store.books[store.last.b].name} ${store.last.c + 1}'),
+              onTap: () => open(context, store.last),
+            )),
+          ]),
+          ListView(children: [
+            for (var b = 0; b < 66; b++) ...[
+              if (b == 0 || b == 39)
+                ListTile(title: Text(b == 0 ? 'Old Testament' : 'New Testament', style: Theme.of(context).textTheme.titleLarge)),
+              ExpansionTile(title: Text(store.books[b].name), children: [
+                Wrap(children: [
+                  for (var c = 0; c < store.books[b].chapters.length; c++)
+                    TextButton(onPressed: () => open(context, Ref(b, c, 0)), child: Text('${c + 1}')),
+                ])
+              ]),
+            ]
+          ]),
+          const Search(),
+          saved.isEmpty
+              ? const Center(child: Text('Tap a verse while reading to save it.'))
+              : ListView(children: [for (final k in saved) verseTile(context, Ref.parse(k))]),
+        ];
+        return Scaffold(
+          appBar: AppBar(title: const Text('Holy Bible · KJV'), actions: [
+            IconButton(
+                tooltip: 'Light or dark',
+                icon: const Icon(Icons.brightness_6),
+                onPressed: () => store.update(() => store.dark = !store.dark)),
+          ]),
+          body: pages[tab],
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: tab,
+            onDestinationSelected: (i) => setState(() => tab = i),
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+              NavigationDestination(icon: Icon(Icons.menu_book), label: 'Bible'),
+              NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
+              NavigationDestination(icon: Icon(Icons.bookmark), label: 'My Library'),
+            ],
+          ),
+        );
+      });
+}
+
+class Search extends StatefulWidget {
+  const Search({super.key});
+  @override
+  State<Search> createState() => _SearchState();
+}
+
+class _SearchState extends State<Search> {
+  List<Ref> hits = [];
+  String note = 'Type a word, or a reference such as John 3:16';
+
+  void run(String input) {
+    final q = input.trim().toLowerCase();
+    final found = <Ref>[];
+    final m = RegExp(r'^(.+?)\s+(\d+)(?::(\d+))?$').firstMatch(q);
+    if (m != null) {
+      var b = store.books.indexWhere((x) => x.name.toLowerCase() == m[1]);
+      if (b < 0) b = store.books.indexWhere((x) => x.name.toLowerCase().startsWith(m[1]!));
+      final c = int.parse(m[2]!) - 1, v = int.parse(m[3] ?? '1') - 1;
+      if (b >= 0 && c >= 0 && c < store.books[b].chapters.length && v >= 0 && v < store.books[b].chapters[c].length) {
+        found.add(Ref(b, c, v));
+      }
+    }
+    if (found.isEmpty && q.length > 2) {
+      for (var b = 0; b < 66; b++) {
+        final ch = store.books[b].chapters;
+        for (var c = 0; c < ch.length; c++) {
+          for (var v = 0; v < ch[c].length; v++) {
+            if (ch[c][v].toLowerCase().contains(q)) found.add(Ref(b, c, v));
+          }
+        }
+      }
+    }
+    setState(() {
+      hits = found.take(200).toList();
+      note = '${found.length} found${found.length > 200 ? ', showing the first 200' : ''}';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        Padding(padding: const EdgeInsets.all(12), child: TextField(onSubmitted: run, textInputAction: TextInputAction.search, decoration: const InputDecoration(labelText: 'Search', border: OutlineInputBorder()))),
+        Text(note),
+        Expanded(child: ListView.builder(itemCount: hits.length, itemBuilder: (c, i) => verseTile(c, hits[i]))),
+      ]);
+}
+
+class Reader extends StatefulWidget {
+  const Reader(this.start, {super.key});
+  final Ref start;
+  @override
+  State<Reader> createState() => _ReaderState();
+}
+
+class _ReaderState extends State<Reader> {
+  late int b = widget.start.b, c = widget.start.c;
+  late int target = widget.start.v;
+  final targetKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      store.update(() => store.last = Ref(b, c, target));
+      final t = targetKey.currentContext;
+      if (t != null && target > 0) Scrollable.ensureVisible(t);
+    });
+  }
+
+  void move(int step) {
+    var nb = b, nc = c + step;
+    if (nc < 0) {
+      if (b == 0) return;
+      nb--;
+      nc = store.books[nb].chapters.length - 1;
+    } else if (nc >= store.books[b].chapters.length) {
+      if (b == 65) return;
+      nb++;
+      nc = 0;
+    }
+    setState(() {
+      b = nb;
+      c = nc;
+      target = 0;
+    });
+    store.update(() => store.last = Ref(b, c, 0));
+  }
+
+  void actions(Ref r) {
+    final full = '"${store.text(r)}" ${store.title(r)} (KJV)';
+    showModalBottomSheet(
+        context: context,
+        builder: (sheet) {
+          Widget item(IconData i, String label, VoidCallback f) => ListTile(
+              leading: Icon(i),
+              title: Text(label),
+              onTap: () {
+                Navigator.pop(sheet);
+                f();
+              });
+          return SafeArea(
+              child: SingleChildScrollView(
+                  child: Column(children: [
+            item(Icons.bookmark, store.marks.contains(r.key) ? 'Remove bookmark' : 'Bookmark',
+                () => store.update(() => store.marks.contains(r.key) ? store.marks.remove(r.key) : store.marks.add(r.key))),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+              for (final color in [Colors.amber, Colors.green, Colors.blue, Colors.pink])
+                IconButton(
+                    icon: Icon(Icons.circle, color: color),
+                    onPressed: () {
+                      Navigator.pop(sheet);
+                      store.update(() => store.highlights[r.key] = color.value);
+                    }),
+              IconButton(
+                  icon: const Icon(Icons.format_color_reset),
+                  onPressed: () {
+                    Navigator.pop(sheet);
+                    store.update(() => store.highlights.remove(r.key));
+                  }),
+            ]),
+            item(Icons.edit_note, 'Note', () => editNote(r)),
+            item(Icons.copy, 'Copy', () => Clipboard.setData(ClipboardData(text: full))),
+            item(Icons.share, 'Share', () => Share.share(full)),
+          ])));
+        });
+  }
+
+  Future<void> editNote(Ref r) async {
+    final field = TextEditingController(text: store.notes[r.key]);
+    final value = await showDialog<String>(
+        context: context,
+        builder: (d) => AlertDialog(
+              title: Text(store.title(r)),
+              content: TextField(controller: field, maxLines: 5, autofocus: true),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
+                TextButton(onPressed: () => Navigator.pop(d, field.text), child: const Text('Save')),
+              ],
+            ));
+    if (value == null) return;
+    store.update(() => value.trim().isEmpty ? store.notes.remove(r.key) : store.notes[r.key] = value);
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        final verses = store.books[b].chapters[c];
+        return Scaffold(
+          appBar: AppBar(title: Text('${store.books[b].name} ${c + 1}'), actions: [
+            IconButton(tooltip: 'Smaller text', icon: const Icon(Icons.text_decrease), onPressed: () => store.update(() => store.size = (store.size - 2).clamp(15, 35).toDouble())),
+            IconButton(tooltip: 'Larger text', icon: const Icon(Icons.text_increase), onPressed: () => store.update(() => store.size = (store.size + 2).clamp(15, 35).toDouble())),
+          ]),
+          body: SingleChildScrollView(
+              key: ValueKey('$b.$c'),
+              padding: const EdgeInsets.all(16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                for (var v = 0; v < verses.length; v++)
+                  InkWell(
+                    key: v == target ? targetKey : null,
+                    onTap: () => actions(Ref(b, c, v)),
+                    child: Container(
+                      color: store.highlights['$b.$c.$v'] == null ? null : Color(store.highlights['$b.$c.$v']!).withAlpha(70),
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Text('${v + 1}  ${verses[v]}${store.marks.contains('$b.$c.$v') ? '  🔖' : ''}', style: TextStyle(fontSize: store.size, height: 1.5, fontFamily: 'serif')),
+                    ),
+                  ),
+              ])),
+          bottomNavigationBar: BottomAppBar(
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            TextButton(onPressed: () => move(-1), child: const Text('‹ Previous')),
+            TextButton(onPressed: () => move(1), child: const Text('Next ›')),
+          ])),
+        );
+      });
+}

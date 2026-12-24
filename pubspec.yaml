@@ -1,0 +1,15 @@
+name: kjv_bible
+description: Free, ad-free, offline KJV Bible
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: ^3.4.0
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.3.0
+  share_plus: ^10.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/kjv.json

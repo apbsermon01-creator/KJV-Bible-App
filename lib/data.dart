@@ -68,21 +68,45 @@ class Store extends ChangeNotifier {
   String text(Ref r) => books[r.b].chapters[r.c][r.v];
   String title(Ref r) => '${books[r.b].name} ${r.c + 1}:${r.v + 1}';
 
+  final _saved = <String, String>{};
+
+  void _string(String k, String v) {
+    if (_saved[k] == v) return;
+    _saved[k] = v;
+    _p.setString(k, v);
+  }
+
+  void _list(String k, List<String> v) {
+    final joined = v.join('|');
+    if (_saved[k] == joined) return;
+    _saved[k] = joined;
+    _p.setStringList(k, v);
+  }
+
+  /// Lower-case text for search, built once on the first search.
+  late final List<List<List<String>>> plain = [
+    for (final b in books)
+      [
+        for (final c in b.chapters)
+          [for (final v in c) v.toLowerCase().replaceAll('’', "'")]
+      ]
+  ];
+
   void update(VoidCallback change) {
     change();
-    _p.setStringList('marks', marks.toList());
-    _p.setString('hl', jsonEncode(highlights));
-    _p.setString('notes', jsonEncode(notes));
-    _p.setString('col', jsonEncode(collections));
-    _p.setStringList('history', history);
-    _p.setStringList('done', done.toList());
-    _p.setStringList('days', readDays.toList());
-    _p.setStringList('custom', custom.toList());
-    _p.setString('prayers', jsonEncode(prayers));
-    if (listen != null) _p.setString('listen', listen!.key);
+    _list('marks', marks.toList());
+    _string('hl', jsonEncode(highlights));
+    _string('notes', jsonEncode(notes));
+    _string('col', jsonEncode(collections));
+    _list('history', history);
+    _list('done', done.toList());
+    _list('days', readDays.toList());
+    _list('custom', custom.toList());
+    _string('prayers', jsonEncode(prayers));
+    if (listen != null) _string('listen', listen!.key);
     _p.setDouble('size', size);
     _p.setBool('dark', dark);
-    _p.setString('last', last.key);
+    _string('last', last.key);
     notifyListeners();
   }
 

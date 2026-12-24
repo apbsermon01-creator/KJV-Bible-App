@@ -128,7 +128,7 @@ class _SearchState extends State<Search> {
         final ch = store.books[b].chapters;
         for (var c = 0; c < ch.length; c++) {
           for (var v = 0; v < ch[c].length; v++) {
-            if (ch[c][v].toLowerCase().replaceAll('’', "'").contains(q)) found.add(Ref(b, c, v));
+            if (store.plain[b][c][v].contains(q)) found.add(Ref(b, c, v));
           }
         }
       }

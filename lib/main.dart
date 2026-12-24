@@ -8,6 +8,13 @@ Future<void> main() async {
   runApp(const App());
 }
 
+// Built once, not on every saved change.
+final light = ThemeData(
+    colorSchemeSeed: const Color(0xFF7A4E2D),
+    scaffoldBackgroundColor: const Color(0xFFFBF6EC));
+final night = ThemeData(
+    colorSchemeSeed: const Color(0xFF7A4E2D), brightness: Brightness.dark);
+
 class App extends StatelessWidget {
   const App({super.key});
   @override
@@ -17,12 +24,8 @@ class App extends StatelessWidget {
           title: 'KJV Bible',
           debugShowCheckedModeBanner: false,
           themeMode: store.dark ? ThemeMode.dark : ThemeMode.light,
-          theme: ThemeData(
-              colorSchemeSeed: const Color(0xFF7A4E2D),
-              scaffoldBackgroundColor: const Color(0xFFFBF6EC)),
-          darkTheme: ThemeData(
-              colorSchemeSeed: const Color(0xFF7A4E2D),
-              brightness: Brightness.dark),
+          theme: light,
+          darkTheme: night,
           home: const Shell(),
         ),
       );

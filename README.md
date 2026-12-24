@@ -1,4 +1,5 @@
-# KJV Bible (stage 8)
+# KJV Bible (stage 9)
+Less repeated work in search, saving and theming (not yet timed on a phone).
 Fixed: apostrophe search, a memorise crash. Added screen tests.
 New: icon, splash screen, app name, data test, optional permanent signing.
 

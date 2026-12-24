@@ -1,4 +1,5 @@
-# KJV Bible (stage 7)
+# KJV Bible (stage 8)
+Fixed: apostrophe search, a memorise crash. Added screen tests.
 New: icon, splash screen, app name, data test, optional permanent signing.
 
 ## Permanent key (do this before sharing the app)

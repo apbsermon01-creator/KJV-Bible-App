@@ -112,7 +112,7 @@ class _SearchState extends State<Search> {
   String note = 'Type a word, or a reference such as John 3:16';
 
   void run(String input) {
-    final q = input.trim().toLowerCase();
+    final q = input.trim().toLowerCase().replaceAll('’', "'");
     final found = <Ref>[];
     final m = RegExp(r'^(.+?)\s+(\d+)(?::(\d+))?$').firstMatch(q);
     if (m != null) {
@@ -128,7 +128,7 @@ class _SearchState extends State<Search> {
         final ch = store.books[b].chapters;
         for (var c = 0; c < ch.length; c++) {
           for (var v = 0; v < ch[c].length; v++) {
-            if (ch[c][v].toLowerCase().contains(q)) found.add(Ref(b, c, v));
+            if (ch[c][v].toLowerCase().replaceAll('’', "'").contains(q)) found.add(Ref(b, c, v));
           }
         }
       }

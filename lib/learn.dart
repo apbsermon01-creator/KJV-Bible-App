@@ -132,7 +132,7 @@ class _MemoriseState extends State<Memorise> {
   int level = 0;
   @override
   Widget build(BuildContext context) {
-    final words = store.text(widget.verse).split(' ');
+    final words = store.text(widget.verse).trim().split(RegExp(r'\s+'));
     String show(int n) {
       final hide = (level == 1 && n % 3 == 2) || (level == 2 && n % 2 == 1) || level == 3;
       if (!hide) return words[n];

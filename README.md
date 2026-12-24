@@ -1,4 +1,5 @@
-# KJV Bible (stage 3)
+# KJV Bible (stage 4)
+New: prayer journal, Scripture prayers, 10 rotating devotionals (AI-written by Claude: review before sharing). Search is now in the top bar.
 New: reading plans, custom plans, progress and streaks. Reminders are not built yet.
 New: long-press to select several verses, collections, reading history.
 Free, no ads, offline. Not yet compiled or device-tested.
@@ -22,7 +23,7 @@ From github.com/aruljohn/Bible-kjv (MIT). KJV is public domain in most countries
 1 Reader, search, bookmarks, highlights, notes, verse of the day
 2 Multi-select, collections, history (done; SQLite deferred)
 3 Reading plans and streaks (done); reminders pending
-4 Prayer journal, devotionals
+4 Prayer journal, devotionals (done)
 5 Quizzes, crossword, memorisation, topics, characters
 6 Audio (needs verified public-domain recordings), background playback, downloads
 7 Icon, splash, signing, testing, performance

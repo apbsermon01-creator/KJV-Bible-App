@@ -1,4 +1,5 @@
-# KJV Bible (stage 2)
+# KJV Bible (stage 3)
+New: reading plans, custom plans, progress and streaks. Reminders are not built yet.
 New: long-press to select several verses, collections, reading history.
 Free, no ads, offline. Not yet compiled or device-tested.
 
@@ -20,7 +21,7 @@ From github.com/aruljohn/Bible-kjv (MIT). KJV is public domain in most countries
 ## Plan
 1 Reader, search, bookmarks, highlights, notes, verse of the day
 2 Multi-select, collections, history (done; SQLite deferred)
-3 Reading plans, streaks, reminders
+3 Reading plans and streaks (done); reminders pending
 4 Prayer journal, devotionals
 5 Quizzes, crossword, memorisation, topics, characters
 6 Audio (needs verified public-domain recordings), background playback, downloads

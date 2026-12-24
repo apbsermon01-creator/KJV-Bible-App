@@ -1,4 +1,9 @@
-# KJV Bible (stage 6)
+# KJV Bible (stage 7)
+New: icon, splash screen, app name, data test, optional permanent signing.
+
+## Permanent key (do this before sharing the app)
+On a computer with Java: `keytool -genkeypair -v -keystore key.jks -alias bible -keyalg RSA -keysize 2048 -validity 10000`
+Then `base64 -w0 key.jks` (Mac: `base64 -i key.jks`). In GitHub: Settings > Secrets and variables > Actions, add KEYSTORE_BASE64 (that output) and KEYSTORE_PASSWORD. Back up key.jks and never upload it to the repository.
 New: audio with the phone voice. Leaving the Listen screen stops it.
 New: Study tab (quiz, memory practice, topics, characters). Crossword not built yet.
 New: prayer journal, Scripture prayers, 10 rotating devotionals (AI-written by Claude: review before sharing). Search is now in the top bar.

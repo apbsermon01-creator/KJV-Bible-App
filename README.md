@@ -1,4 +1,5 @@
-# KJV Bible (stage 5)
+# KJV Bible (stage 6)
+New: audio with the phone voice. Leaving the Listen screen stops it.
 New: Study tab (quiz, memory practice, topics, characters). Crossword not built yet.
 New: prayer journal, Scripture prayers, 10 rotating devotionals (AI-written by Claude: review before sharing). Search is now in the top bar.
 New: reading plans, custom plans, progress and streaks. Reminders are not built yet.
@@ -26,5 +27,5 @@ From github.com/aruljohn/Bible-kjv (MIT). KJV is public domain in most countries
 3 Reading plans and streaks (done); reminders pending
 4 Prayer journal, devotionals (done)
 5 Quizzes, memorisation, topics, characters (done); crossword pending
-6 Audio (needs verified public-domain recordings), background playback, downloads
+6 Audio with phone voice (done); background controls pending
 7 Icon, splash, signing, testing, performance

@@ -1,4 +1,5 @@
-# KJV Bible (stage 1)
+# KJV Bible (stage 2)
+New: long-press to select several verses, collections, reading history.
 Free, no ads, offline. Not yet compiled or device-tested.
 
 ## Build the APK on GitHub (no computer setup)
@@ -17,8 +18,8 @@ lib/main.dart (theme), lib/data.dart (text and local storage), lib/screens.dart 
 From github.com/aruljohn/Bible-kjv (MIT). KJV is public domain in most countries; in the UK it is under Crown rights. Proofread against a second source before release.
 
 ## Plan
-1 Reader, search, bookmarks, highlights, notes, verse of the day (this stage)
-2 SQLite, multi-select, collections, history
+1 Reader, search, bookmarks, highlights, notes, verse of the day
+2 Multi-select, collections, history (done; SQLite deferred)
 3 Reading plans, streaks, reminders
 4 Prayer journal, devotionals
 5 Quizzes, crossword, memorisation, topics, characters

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,6 +27,11 @@ class Store extends ChangeNotifier {
   Set<String> marks = {};
   Map<String, int> highlights = {};
   Map<String, String> notes = {};
+  Map<String, List<String>> collections = {};
+  List<String> history = [];
+  Set<String> done = {}, readDays = {}, custom = {};
+  List<Map<String, dynamic>> prayers = [];
+  Ref? listen;
   double size = 19;
   bool dark = false;
   Ref last = const Ref(0, 0, 0);
@@ -40,6 +46,20 @@ class Store extends ChangeNotifier {
     marks = (_p.getStringList('marks') ?? []).toSet();
     highlights = Map<String, int>.from(jsonDecode(_p.getString('hl') ?? '{}'));
     notes = Map<String, String>.from(jsonDecode(_p.getString('notes') ?? '{}'));
+    collections = {
+      for (final e in (jsonDecode(_p.getString('col') ?? '{}') as Map).entries)
+        e.key as String: List<String>.from(e.value)
+    };
+    history = _p.getStringList('history') ?? [];
+    done = (_p.getStringList('done') ?? []).toSet();
+    readDays = (_p.getStringList('days') ?? []).toSet();
+    custom = (_p.getStringList('custom') ?? []).toSet();
+    prayers = [
+      for (final p in jsonDecode(_p.getString('prayers') ?? '[]') as List)
+        Map<String, dynamic>.from(p)
+    ];
+    final heard = _p.getString('listen');
+    if (heard != null) listen = Ref.parse(heard);
     size = _p.getDouble('size') ?? 19;
     dark = _p.getBool('dark') ?? false;
     last = Ref.parse(_p.getString('last') ?? '0.0.0');
@@ -53,10 +73,48 @@ class Store extends ChangeNotifier {
     _p.setStringList('marks', marks.toList());
     _p.setString('hl', jsonEncode(highlights));
     _p.setString('notes', jsonEncode(notes));
+    _p.setString('col', jsonEncode(collections));
+    _p.setStringList('history', history);
+    _p.setStringList('done', done.toList());
+    _p.setStringList('days', readDays.toList());
+    _p.setStringList('custom', custom.toList());
+    _p.setString('prayers', jsonEncode(prayers));
+    if (listen != null) _p.setString('listen', listen!.key);
     _p.setDouble('size', size);
     _p.setBool('dark', dark);
     _p.setString('last', last.key);
     notifyListeners();
+  }
+
+  void visit(Ref r) => update(() {
+        last = r;
+        final chapter = '${r.b}.${r.c}.0';
+        history.remove(chapter);
+        history.insert(0, chapter);
+        if (history.length > 50) history.removeLast();
+      });
+
+  String _date(DateTime t) => '${t.year}-${t.month}-${t.day}';
+
+  /// Ticking or unticking a plan day. A tick counts today toward the streak.
+  void complete(String key, bool value) => update(() {
+        if (value) {
+          done.add(key);
+          readDays.add(_date(DateTime.now()));
+        } else {
+          done.remove(key);
+        }
+      });
+
+  int streak() {
+    final now = DateTime.now();
+    DateTime back(int n) => DateTime(now.year, now.month, now.day - n);
+    var i = readDays.contains(_date(now)) ? 0 : 1;
+    var count = 0;
+    while (readDays.contains(_date(back(i++)))) {
+      count++;
+    }
+    return count;
   }
 
   Ref verseOfDay() {

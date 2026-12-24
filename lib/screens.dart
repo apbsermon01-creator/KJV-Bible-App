@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'data.dart';
+import 'plans.dart';
+import 'prayer.dart';
+import 'learn.dart';
+import 'audio.dart';
+import 'study.dart';
 
 void open(BuildContext c, Ref r) =>
     Navigator.push(c, MaterialPageRoute(builder: (_) => Reader(r)));
@@ -24,13 +29,25 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) => ListenableBuilder(
       listenable: store,
       builder: (context, _) {
-        final saved = {...store.marks, ...store.highlights.keys, ...store.notes.keys}.toList();
         final pages = [
           ListView(padding: const EdgeInsets.all(12), children: [
             Card(child: Column(children: [
               const Padding(padding: EdgeInsets.only(top: 12), child: Text('Verse of the Day')),
               verseTile(context, store.verseOfDay()),
             ])),
+            Card(child: ListTile(
+              leading: const Icon(Icons.local_fire_department),
+              title: Text('Reading streak: ${store.streak()} ${store.streak() == 1 ? 'day' : 'days'}'),
+              subtitle: const Text('Tick a reading plan day to keep it going'),
+              onTap: () => setState(() => tab = 2),
+            )),
+            if (store.listen != null)
+              Card(child: ListTile(
+                leading: const Icon(Icons.headphones),
+                title: const Text('Continue listening'),
+                subtitle: Text(store.title(store.listen!)),
+                onTap: () => go(context, Listen(store.listen!)),
+              )),
             Card(child: ListTile(
               leading: const Icon(Icons.auto_stories),
               title: const Text('Continue reading'),
@@ -50,13 +67,17 @@ class _ShellState extends State<Shell> {
               ]),
             ]
           ]),
-          const Search(),
-          saved.isEmpty
-              ? const Center(child: Text('Tap a verse while reading to save it.'))
-              : ListView(children: [for (final k in saved) verseTile(context, Ref.parse(k))]),
+          const Plans(),
+          const PrayerTab(),
+          const StudyTab(),
+          const Library(),
         ];
         return Scaffold(
           appBar: AppBar(title: const Text('Holy Bible · KJV'), actions: [
+            IconButton(
+                tooltip: 'Search',
+                icon: const Icon(Icons.search),
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(appBar: AppBar(title: const Text('Search')), body: const Search())))),
             IconButton(
                 tooltip: 'Light or dark',
                 icon: const Icon(Icons.brightness_6),
@@ -64,12 +85,15 @@ class _ShellState extends State<Shell> {
           ]),
           body: pages[tab],
           bottomNavigationBar: NavigationBar(
+            labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
             selectedIndex: tab,
             onDestinationSelected: (i) => setState(() => tab = i),
             destinations: const [
               NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
               NavigationDestination(icon: Icon(Icons.menu_book), label: 'Bible'),
-              NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
+              NavigationDestination(icon: Icon(Icons.event_note), label: 'Plans'),
+              NavigationDestination(icon: Icon(Icons.favorite), label: 'Prayer'),
+              NavigationDestination(icon: Icon(Icons.school), label: 'Study'),
               NavigationDestination(icon: Icon(Icons.bookmark), label: 'My Library'),
             ],
           ),
@@ -134,12 +158,37 @@ class _ReaderState extends State<Reader> {
   late int b = widget.start.b, c = widget.start.c;
   late int target = widget.start.v;
   final targetKey = GlobalKey();
+  final selected = <int>{};
+
+  void toggle(int v) => setState(() => selected.contains(v) ? selected.remove(v) : selected.add(v));
+
+  List<Ref> get picked => [for (final v in selected.toList()..sort()) Ref(b, c, v)];
+
+  String get passage => [for (final r in picked) '${store.title(r)} ${store.text(r)}', '(KJV)'].join('\n');
+
+  Widget selectionBar() {
+    Widget button(IconData i, String tip, VoidCallback f) => IconButton(tooltip: tip, icon: Icon(i), onPressed: f);
+    return BottomAppBar(
+        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      button(Icons.close, 'Cancel', () => setState(selected.clear)),
+      Text('${selected.length}'),
+      button(Icons.copy, 'Copy', () => Clipboard.setData(ClipboardData(text: passage))),
+      button(Icons.share, 'Share', () => Share.share(passage)),
+      button(Icons.bookmark_add, 'Bookmark', () => store.update(() => store.marks.addAll(picked.map((r) => r.key)))),
+      button(Icons.highlight, 'Highlight', () => store.update(() {
+            for (final r in picked) {
+              store.highlights[r.key] = Colors.amber.value;
+            }
+          })),
+      button(Icons.playlist_add, 'Add to collection', () => addToCollection(context, picked)),
+    ]));
+  }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      store.update(() => store.last = Ref(b, c, target));
+      store.visit(Ref(b, c, target));
       final t = targetKey.currentContext;
       if (t != null && target > 0) Scrollable.ensureVisible(t);
     });
@@ -160,8 +209,9 @@ class _ReaderState extends State<Reader> {
       b = nb;
       c = nc;
       target = 0;
+      selected.clear();
     });
-    store.update(() => store.last = Ref(b, c, 0));
+    store.visit(Ref(b, c, 0));
   }
 
   void actions(Ref r) {
@@ -196,6 +246,7 @@ class _ReaderState extends State<Reader> {
                     store.update(() => store.highlights.remove(r.key));
                   }),
             ]),
+            item(Icons.playlist_add, 'Add to collection', () => addToCollection(context, [r])),
             item(Icons.edit_note, 'Note', () => editNote(r)),
             item(Icons.copy, 'Copy', () => Clipboard.setData(ClipboardData(text: full))),
             item(Icons.share, 'Share', () => Share.share(full)),
@@ -226,6 +277,7 @@ class _ReaderState extends State<Reader> {
         final verses = store.books[b].chapters[c];
         return Scaffold(
           appBar: AppBar(title: Text('${store.books[b].name} ${c + 1}'), actions: [
+            IconButton(tooltip: 'Listen', icon: const Icon(Icons.headphones), onPressed: () => go(context, Listen(Ref(b, c, 0)))),
             IconButton(tooltip: 'Smaller text', icon: const Icon(Icons.text_decrease), onPressed: () => store.update(() => store.size = (store.size - 2).clamp(15, 35).toDouble())),
             IconButton(tooltip: 'Larger text', icon: const Icon(Icons.text_increase), onPressed: () => store.update(() => store.size = (store.size + 2).clamp(15, 35).toDouble())),
           ]),
@@ -236,15 +288,16 @@ class _ReaderState extends State<Reader> {
                 for (var v = 0; v < verses.length; v++)
                   InkWell(
                     key: v == target ? targetKey : null,
-                    onTap: () => actions(Ref(b, c, v)),
+                    onTap: () => selected.isEmpty ? actions(Ref(b, c, v)) : toggle(v),
+                    onLongPress: () => toggle(v),
                     child: Container(
-                      color: store.highlights['$b.$c.$v'] == null ? null : Color(store.highlights['$b.$c.$v']!).withAlpha(70),
+                      color: selected.contains(v) ? Theme.of(context).colorScheme.primaryContainer : store.highlights['$b.$c.$v'] == null ? null : Color(store.highlights['$b.$c.$v']!).withAlpha(70),
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text('${v + 1}  ${verses[v]}${store.marks.contains('$b.$c.$v') ? '  🔖' : ''}', style: TextStyle(fontSize: store.size, height: 1.5, fontFamily: 'serif')),
                     ),
                   ),
               ])),
-          bottomNavigationBar: BottomAppBar(
+          bottomNavigationBar: selected.isNotEmpty ? selectionBar() : BottomAppBar(
               child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             TextButton(onPressed: () => move(-1), child: const Text('‹ Previous')),
             TextButton(onPressed: () => move(1), child: const Text('Next ›')),

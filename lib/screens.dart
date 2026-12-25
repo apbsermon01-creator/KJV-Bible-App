@@ -6,6 +6,7 @@ import 'plans.dart';
 import 'prayer.dart';
 import 'learn.dart';
 import 'audio.dart';
+import 'backup.dart';
 import 'study.dart';
 
 void open(BuildContext c, Ref r) =>
@@ -78,6 +79,10 @@ class _ShellState extends State<Shell> {
                 tooltip: 'Search',
                 icon: const Icon(Icons.search),
                 onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(appBar: AppBar(title: const Text('Search')), body: const Search())))),
+            IconButton(
+                tooltip: 'Backup and restore',
+                icon: const Icon(Icons.settings_backup_restore),
+                onPressed: () => go(context, const BackupPage())),
             IconButton(
                 tooltip: 'Light or dark',
                 icon: const Icon(Icons.brightness_6),

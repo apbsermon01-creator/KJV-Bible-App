@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kjv_bible/backup.dart';
 import 'package:kjv_bible/data.dart';
 import 'package:kjv_bible/learn.dart';
 import 'package:kjv_bible/main.dart';
@@ -11,6 +12,16 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     SharedPreferences.setMockInitialValues({});
     await store.load();
+  });
+
+  test('a backup restores, and damaged text changes nothing', () {
+    store.update(() => store.notes['0.0.0'] = 'kept');
+    final saved = makeBackup();
+    store.update(store.notes.clear);
+    restoreBackup(saved);
+    expect(store.notes['0.0.0'], 'kept');
+    expect(() => restoreBackup(saved.substring(0, 40)), throwsFormatException);
+    expect(store.notes['0.0.0'], 'kept');
   });
 
   testWidgets('every tab opens on a small phone', (tester) async {

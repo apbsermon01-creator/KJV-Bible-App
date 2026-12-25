@@ -253,6 +253,7 @@ class _ReaderState extends State<Reader> {
                   }),
             ]),
             item(Icons.playlist_add, 'Add to collection', () => addToCollection(context, [r])),
+            item(Icons.auto_awesome, 'AI commentary', () => askCommentary(context, r)),
             item(Icons.edit_note, 'Note', () => editNote(r)),
             item(Icons.copy, 'Copy', () => Clipboard.setData(ClipboardData(text: full))),
             item(Icons.share, 'Share', () => Share.share(full)),

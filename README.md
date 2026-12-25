@@ -36,3 +36,6 @@ From github.com/aruljohn/Bible-kjv (MIT). KJV is public domain in most countries
 5 Quizzes, memorisation, topics, characters (done); crossword pending
 6 Audio with phone voice (done); background controls pending
 7 Icon, splash, signing, testing, performance
+
+## Commentary
+Offline: Ephesians 1 (assets/commentary.json, AI-drafted, needs review). Any verse: tap it > AI commentary.

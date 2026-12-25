@@ -1,6 +1,8 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'data.dart';
+import 'docx.dart';
 import 'screens.dart';
 
 /// Finds "John 3:16" or "John 3"; null if there is no such place.
@@ -21,9 +23,41 @@ class SermonList extends StatelessWidget {
   void edit(BuildContext context, Map<String, String> s) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => SermonEditor(s)));
 
+  Future<void> upload(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final file = await openFile(acceptedTypeGroups: const [
+        XTypeGroup(label: 'Word', extensions: ['docx'], mimeTypes: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document'])
+      ]);
+      if (file == null) return;
+      if (await file.length() > 20 * 1024 * 1024) {
+        messenger.showSnackBar(const SnackBar(content: Text('That file is over 20 MB. Remove its pictures and try again.')));
+        return;
+      }
+      final notes = docxText(await file.readAsBytes());
+      if (notes.isEmpty || notes.length > 200000) {
+        messenger.showSnackBar(SnackBar(content: Text(notes.isEmpty ? 'No text was found in that file.' : 'That document is too long for one sermon.')));
+        return;
+      }
+      final sermon = {
+        'title': file.name.replaceAll(RegExp(r'\.docx$', caseSensitive: false), ''),
+        'speaker': '',
+        'date': DateTime.now().toString().substring(0, 10),
+        'passage': '',
+        'notes': notes,
+      };
+      store.update(() => store.sermons.insert(0, sermon));
+      if (context.mounted) edit(context, sermon);
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(content: Text('Could not read that file. Please choose a .docx Word document.')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
-      appBar: AppBar(title: const Text('Sermon notebook')),
+      appBar: AppBar(title: const Text('Sermon notebook'), actions: [
+        TextButton.icon(icon: const Icon(Icons.upload_file), label: const Text('Upload Word'), onPressed: () => upload(context)),
+      ]),
       floatingActionButton: FloatingActionButton.extended(
           icon: const Icon(Icons.add),
           label: const Text('New sermon'),

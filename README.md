@@ -39,3 +39,7 @@ From github.com/aruljohn/Bible-kjv (MIT). KJV is public domain in most countries
 
 ## Commentary
 Offline: Ephesians 1 (assets/commentary.json, AI-drafted, needs review). Any verse: tap it > AI commentary.
+
+## Other versions
+Tagalog: Ang Dating Biblia 1905, public domain (github.com/scrollmapper/bible_databases).
+Ilocano: Unlocked Literal Bible, © 2019 Door43 World Missions Community, CC BY-SA 4.0 (github.com/BibleCorps/ILO-B-ULB2019-cc-PSFM; converted to JSON, footnotes removed).

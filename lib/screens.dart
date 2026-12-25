@@ -75,7 +75,8 @@ class _ShellState extends State<Shell> {
           const Library(),
         ];
         return Scaffold(
-          appBar: AppBar(title: const Text('Holy Bible · KJV'), actions: [
+          appBar: AppBar(title: const Text('Holy Bible'), actions: [
+            const VersionButton(),
             IconButton(
                 tooltip: 'Search',
                 icon: const Icon(Icons.search),
@@ -170,7 +171,7 @@ class _ReaderState extends State<Reader> {
 
   List<Ref> get picked => [for (final v in selected.toList()..sort()) Ref(b, c, v)];
 
-  String get passage => [for (final r in picked) '${store.title(r)} ${store.text(r)}', '(KJV)'].join('\n');
+  String get passage => [for (final r in picked) '${store.title(r)} ${store.text(r)}', '(${store.label})'].join('\n');
 
   Widget selectionBar() {
     Widget button(IconData i, String tip, VoidCallback f) => IconButton(tooltip: tip, icon: Icon(i), onPressed: f);
@@ -221,7 +222,7 @@ class _ReaderState extends State<Reader> {
   }
 
   void actions(Ref r) {
-    final full = '"${store.text(r)}" ${store.title(r)} (KJV)';
+    final full = '"${store.text(r)}" ${store.title(r)} (${store.label})';
     showModalBottomSheet(
         context: context,
         builder: (sheet) {
@@ -281,11 +282,12 @@ class _ReaderState extends State<Reader> {
   Widget build(BuildContext context) => ListenableBuilder(
       listenable: store,
       builder: (context, _) {
-        final verses = store.books[b].chapters[c];
+        final verses = store.chapter(b, c);
         return Scaffold(
           appBar: AppBar(title: Text('${store.books[b].name} ${c + 1}'), actions: [
             if (store.commentary.containsKey('$b.$c'))
               IconButton(tooltip: 'Commentary', icon: const Icon(Icons.comment), onPressed: () => go(context, CommentaryPage(b, c))),
+            const VersionButton(),
             IconButton(tooltip: 'Listen', icon: const Icon(Icons.headphones), onPressed: () => go(context, Listen(Ref(b, c, 0)))),
             IconButton(tooltip: 'Smaller text', icon: const Icon(Icons.text_decrease), onPressed: () => store.update(() => store.size = (store.size - 2).clamp(15, 35).toDouble())),
             IconButton(tooltip: 'Larger text', icon: const Icon(Icons.text_increase), onPressed: () => store.update(() => store.size = (store.size + 2).clamp(15, 35).toDouble())),
@@ -313,4 +315,19 @@ class _ReaderState extends State<Reader> {
           ])),
         );
       });
+}
+
+class VersionButton extends StatelessWidget {
+  const VersionButton({super.key});
+  @override
+  Widget build(BuildContext context) => PopupMenuButton<String>(
+      tooltip: 'Bible version',
+      icon: const Icon(Icons.translate),
+      initialValue: store.version,
+      onSelected: store.setVersion,
+      itemBuilder: (_) => const [
+            PopupMenuItem(value: 'kjv', child: Text('English (KJV)')),
+            PopupMenuItem(value: 'tl', child: Text('Tagalog (1905)')),
+            PopupMenuItem(value: 'ilo', child: Text('Ilocano (© Door43, CC BY-SA 4.0)')),
+          ]);
 }

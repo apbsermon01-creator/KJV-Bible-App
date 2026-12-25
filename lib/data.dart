@@ -34,6 +34,33 @@ class Store extends ChangeNotifier {
   Ref? listen;
   List<Map<String, String>> sermons = [];
   Map<String, List<String>> commentary = {};
+  static const versions = {'kjv': 'KJV', 'tl': 'Ang Dating Biblia 1905', 'ilo': 'Ilocano ULB, Door43, CC BY-SA 4.0'};
+  String version = 'kjv';
+  List<List<List<String>>>? _other; // null means KJV
+
+  String get label => versions[version]!;
+
+  List<String> chapter(int b, int c) => _other?[b][c] ?? books[b].chapters[c];
+
+  Future<void> setVersion(String v) async {
+    if (v != 'kjv') {
+      final raw = jsonDecode(await rootBundle.loadString('assets/$v.json')) as List;
+      _other = [
+        for (final b in raw)
+          [
+            for (final c in b)
+              [for (final t in c) t == '' ? '(Not in this translation)' : t as String]
+          ]
+      ];
+    } else {
+      _other = null;
+    }
+    version = v;
+    _plain = null;
+    _p.setString('version', v);
+    notifyListeners();
+  }
+
   double size = 19;
   bool dark = false;
   Ref last = const Ref(0, 0, 0);
@@ -68,12 +95,14 @@ class Store extends ChangeNotifier {
       for (final s in jsonDecode(_p.getString('sermons') ?? '[]') as List)
         Map<String, String>.from(s)
     ];
+    final chosen = _p.getString('version') ?? 'kjv';
+    if (versions.containsKey(chosen)) await setVersion(chosen);
     size = _p.getDouble('size') ?? 19;
     dark = _p.getBool('dark') ?? false;
     last = Ref.parse(_p.getString('last') ?? '0.0.0');
   }
 
-  String text(Ref r) => books[r.b].chapters[r.c][r.v];
+  String text(Ref r) => chapter(r.b, r.c)[r.v];
   String title(Ref r) => '${books[r.b].name} ${r.c + 1}:${r.v + 1}';
 
   final _saved = <String, String>{};
@@ -92,11 +121,12 @@ class Store extends ChangeNotifier {
   }
 
   /// Lower-case text for search, built once on the first search.
-  late final List<List<List<String>>> plain = [
-    for (final b in books)
+  List<List<List<String>>>? _plain;
+  List<List<List<String>>> get plain => _plain ??= [
+    for (var b = 0; b < books.length; b++)
       [
-        for (final c in b.chapters)
-          [for (final v in c) v.toLowerCase().replaceAll('’', "'")]
+        for (var c = 0; c < books[b].chapters.length; c++)
+          [for (final v in chapter(b, c)) v.toLowerCase().replaceAll('’', "'")]
       ]
   ];
 

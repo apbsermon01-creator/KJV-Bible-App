@@ -20,8 +20,7 @@ class _ListenState extends State<Listen> {
   @override
   void initState() {
     super.initState();
-    tts.setLanguage('en-US');
-    tts.setCompletionHandler(() {
+        tts.setCompletionHandler(() {
       if (mounted && playing) step(1);
     });
     tts.setErrorHandler((message) {
@@ -40,8 +39,9 @@ class _ListenState extends State<Listen> {
 
   Future<void> speak() async {
     await tts.stop();
+    await tts.setLanguage(const {'kjv': 'en-US', 'tl': 'fil-PH', 'ilo': 'fil-PH'}[store.version]!);
     await tts.setSpeechRate(rate);
-    if (mounted && playing) await tts.speak(store.books[b].chapters[c][v]);
+    if (mounted && playing) await tts.speak(store.chapter(b, c)[v]);
   }
 
   void jump(int nb, int nc, int nv) {
@@ -94,7 +94,7 @@ class _ListenState extends State<Listen> {
 
   @override
   Widget build(BuildContext context) {
-    final verses = store.books[b].chapters[c];
+    final verses = store.chapter(b, c);
     Widget button(IconData i, String tip, VoidCallback f) => IconButton(iconSize: 34, tooltip: tip, icon: Icon(i), onPressed: f);
     return Scaffold(
         appBar: AppBar(title: Text('Listen · ${store.books[b].name} ${c + 1}')),

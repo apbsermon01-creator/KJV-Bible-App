@@ -12,7 +12,7 @@ const viewpoint = 'Comment from the Absolute Predestinarian ("Absolute") Primiti
 
 String commentaryPrompt(Ref r, String question) => [
       viewpoint,
-      'Explain ${store.title(r)} (KJV): "${store.text(r)}"',
+      'Explain ${store.title(r)} (KJV): "${store.books[r.b].chapters[r.c][r.v]}"',
       'Cover the context, the key words, and related Scriptures with references.',
       if (question.trim().isNotEmpty) 'Also answer: ${question.trim()}',
       'Separate what the verse says from interpretation. Note where Primitive Baptists or other Christians read it differently. '
@@ -69,7 +69,7 @@ class CommentaryPage extends StatelessWidget {
                   child: Padding(
                       padding: const EdgeInsets.all(12),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        Text('${store.title(r)}  ${store.text(r)}', style: TextStyle(fontSize: store.size - 2, fontWeight: FontWeight.bold)),
+                        Text('${store.title(r)}  ${store.books[r.b].chapters[r.c][r.v]}', style: TextStyle(fontSize: store.size - 2, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 8),
                         Text(notes[i - 1], style: TextStyle(fontSize: store.size - 2, height: 1.5)),
                       ])));

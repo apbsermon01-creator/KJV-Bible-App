@@ -33,6 +33,7 @@ class Store extends ChangeNotifier {
   List<Map<String, dynamic>> prayers = [];
   Ref? listen;
   List<Map<String, String>> sermons = [];
+  Map<String, List<String>> commentary = {};
   double size = 19;
   bool dark = false;
   Ref last = const Ref(0, 0, 0);
@@ -43,6 +44,8 @@ class Store extends ChangeNotifier {
       for (final b in raw)
         Book(b['n'], [for (final c in b['c']) List<String>.from(c)])
     ];
+    final notesOn = jsonDecode(await rootBundle.loadString('assets/commentary.json')) as Map;
+    commentary = {for (final e in notesOn.entries) e.key as String: List<String>.from(e.value)};
     _p = await SharedPreferences.getInstance();
     marks = (_p.getStringList('marks') ?? []).toSet();
     highlights = Map<String, int>.from(jsonDecode(_p.getString('hl') ?? '{}'));

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'data.dart';
 import 'screens.dart';
 import 'sermons.dart';
+import 'commentary.dart';
 
 /// Turns "John 3:16" into a verse position.
 Ref ref(String s) {
@@ -53,6 +54,7 @@ class StudyTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView(children: [
         ListTile(leading: const Icon(Icons.edit_note), title: const Text('Sermon notebook'), onTap: () => go(context, const SermonList())),
+        ListTile(leading: const Icon(Icons.comment), title: const Text('Commentary: Ephesians 1'), onTap: () => go(context, const CommentaryPage(48, 0))),
         ListTile(leading: const Icon(Icons.quiz), title: const Text('Bible quiz'), onTap: () => go(context, const Quiz())),
         ExpansionTile(leading: const Icon(Icons.psychology), title: const Text('Memorise a verse'), children: [
           for (final r in {...store.marks.map(Ref.parse).map((r) => r.key), for (final t in topics.values) ref(t.first).key})

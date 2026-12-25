@@ -7,6 +7,7 @@ import 'prayer.dart';
 import 'learn.dart';
 import 'audio.dart';
 import 'backup.dart';
+import 'commentary.dart';
 import 'study.dart';
 
 void open(BuildContext c, Ref r) =>
@@ -282,6 +283,8 @@ class _ReaderState extends State<Reader> {
         final verses = store.books[b].chapters[c];
         return Scaffold(
           appBar: AppBar(title: Text('${store.books[b].name} ${c + 1}'), actions: [
+            if (store.commentary.containsKey('$b.$c'))
+              IconButton(tooltip: 'Commentary', icon: const Icon(Icons.comment), onPressed: () => go(context, CommentaryPage(b, c))),
             IconButton(tooltip: 'Listen', icon: const Icon(Icons.headphones), onPressed: () => go(context, Listen(Ref(b, c, 0)))),
             IconButton(tooltip: 'Smaller text', icon: const Icon(Icons.text_decrease), onPressed: () => store.update(() => store.size = (store.size - 2).clamp(15, 35).toDouble())),
             IconButton(tooltip: 'Larger text', icon: const Icon(Icons.text_increase), onPressed: () => store.update(() => store.size = (store.size + 2).clamp(15, 35).toDouble())),

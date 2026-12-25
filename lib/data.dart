@@ -32,6 +32,7 @@ class Store extends ChangeNotifier {
   Set<String> done = {}, readDays = {}, custom = {};
   List<Map<String, dynamic>> prayers = [];
   Ref? listen;
+  List<Map<String, String>> sermons = [];
   double size = 19;
   bool dark = false;
   Ref last = const Ref(0, 0, 0);
@@ -60,6 +61,10 @@ class Store extends ChangeNotifier {
     ];
     final heard = _p.getString('listen');
     if (heard != null) listen = Ref.parse(heard);
+    sermons = [
+      for (final s in jsonDecode(_p.getString('sermons') ?? '[]') as List)
+        Map<String, String>.from(s)
+    ];
     size = _p.getDouble('size') ?? 19;
     dark = _p.getBool('dark') ?? false;
     last = Ref.parse(_p.getString('last') ?? '0.0.0');
@@ -104,6 +109,7 @@ class Store extends ChangeNotifier {
     _list('custom', custom.toList());
     _string('prayers', jsonEncode(prayers));
     if (listen != null) _string('listen', listen!.key);
+    _string('sermons', jsonEncode(sermons));
     _p.setDouble('size', size);
     _p.setBool('dark', dark);
     _string('last', last.key);

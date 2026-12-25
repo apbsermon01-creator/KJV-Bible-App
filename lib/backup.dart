@@ -15,6 +15,7 @@ String makeBackup() => jsonEncode({
       'days': store.readDays.toList(),
       'custom': store.custom.toList(),
       'prayers': store.prayers,
+      'sermons': store.sermons,
       'size': store.size,
       'dark': store.dark,
       'last': store.last.key,
@@ -50,6 +51,13 @@ void restoreBackup(String text) {
     for (final p in m['prayers'] as List)
       <String, dynamic>{'text': p['text'] as String, 'date': p['date'] as String, 'answered': p['answered'] == true}
   ];
+  // Backups made before the notebook existed keep the sermons already here.
+  final sermons = m['sermons'] == null
+      ? store.sermons
+      : [
+          for (final s in m['sermons'] as List)
+            <String, String>{for (final k in ['title', 'speaker', 'date', 'passage', 'notes']) k: s[k] as String}
+        ];
   final size = (m['size'] as num).toDouble().clamp(15, 35).toDouble();
   final dark = m['dark'] as bool;
   final last = Ref.parse(verse(m['last']));
@@ -65,6 +73,7 @@ void restoreBackup(String text) {
     store.readDays = days;
     store.custom = custom;
     store.prayers = prayers;
+    store.sermons = sermons;
     store.size = size;
     store.dark = dark;
     store.last = last;
@@ -113,7 +122,7 @@ class _BackupPageState extends State<BackupPage> {
   Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(title: const Text('Backup and restore')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('Back up: send the text to your email or a notes app and keep it private. It contains your notes and prayers.'),
+        const Text('Back up: send the text to your email or a notes app and keep it private. It contains your notes, sermons and prayers.'),
         FilledButton.icon(icon: const Icon(Icons.share), label: const Text('Share backup'), onPressed: () => Share.share(makeBackup(), subject: 'KJV Bible backup')),
         OutlinedButton.icon(
             icon: const Icon(Icons.copy),

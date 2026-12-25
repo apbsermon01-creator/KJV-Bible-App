@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'data.dart';
 import 'screens.dart';
 import 'sermons.dart';
+import 'ai.dart';
 import 'commentary.dart';
 
 /// Turns "John 3:16" into a verse position.
@@ -53,6 +54,7 @@ class StudyTab extends StatelessWidget {
   const StudyTab({super.key});
   @override
   Widget build(BuildContext context) => ListView(children: [
+        ListTile(leading: const Icon(Icons.travel_explore), title: const Text('AI Bible search (online)'), onTap: () => go(context, const AiPage())),
         ListTile(leading: const Icon(Icons.edit_note), title: const Text('Sermon notebook'), onTap: () => go(context, const SermonList())),
         ListTile(leading: const Icon(Icons.comment), title: const Text('Commentary: Genesis 1:1–5'), onTap: () => go(context, const CommentaryPage(0, 0))),
         ListTile(leading: const Icon(Icons.comment), title: const Text('Commentary: Ephesians 1'), onTap: () => go(context, const CommentaryPage(48, 0))),

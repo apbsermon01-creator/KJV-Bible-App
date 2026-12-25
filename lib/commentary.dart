@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'data.dart';
+import 'ai.dart';
 
 // Edit this to match what your church believes.
 const viewpoint = 'Comment from the Absolute Predestinarian ("Absolute") Primitive Baptist position: '
@@ -38,6 +39,12 @@ Future<void> askCommentary(BuildContext context, Ref r) async {
                     Navigator.pop(d);
                   },
                   child: const Text('Copy')),
+              TextButton(
+                  onPressed: () {
+                    Navigator.pop(d);
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => AiPage(start: 'Explain ${store.books[r.b].name} ${r.c + 1}:${r.v + 1} (KJV). $question')));
+                  },
+                  child: const Text('Ask here')),
               TextButton(
                   onPressed: () {
                     Share.share(commentaryPrompt(r, question));

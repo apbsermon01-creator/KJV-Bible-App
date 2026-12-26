@@ -45,4 +45,4 @@ Tagalog: Ang Dating Biblia 1905, public domain (github.com/scrollmapper/bible_da
 Ilocano: Unlocked Literal Bible, © 2019 Door43 World Missions Community, CC BY-SA 4.0 (github.com/BibleCorps/ILO-B-ULB2019-cc-PSFM; converted to JSON, footnotes removed).
 
 ## AI search
-Optional. Uses the user's own Claude API key (paid). Everything else works offline. Never put a key in this code.
+Optional. Uses the user's own Gemini API key (free tier has limits; web search needs billing). Everything else works offline. Never put a key in this code.

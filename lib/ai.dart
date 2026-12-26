@@ -12,7 +12,7 @@ import 'commentary.dart';
 // Claude Sonnet 5.6
 const model = 'claude-sonnet-5-6';
 
-const secureStorage = FlutterSecureStorage();
+final secureStorage = FlutterSecureStorage();
 const String apiKeyName = 'apiKey';
 
 /// Send one question to Claude AI.

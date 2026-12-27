@@ -58,7 +58,7 @@ Future<(int, String)> _send(String path, String key, [Map<String, dynamic>? data
       ..set('content-type', 'application/json; charset=utf-8')
       ..set('authorization', 'Bearer $key');
     if (data != null) request.add(utf8.encode(jsonEncode(data)));
-    final response = await request.close().timeout(const Duration(minutes: 5));
+    final response = await request.close().timeout(const Duration(minutes: 10));
     final body = await response.transform(utf8.decoder).join().timeout(const Duration(minutes: 1));
     return (response.statusCode, body);
   } finally {
@@ -85,7 +85,11 @@ Future<String> askAi(String key, String system, String question) async {
       ],
     });
     if (code != 200) return explainError(code, body);
-    final answer = '${jsonDecode(body)['choices'][0]['message']['content'] ?? ''}'.trim();
+    final choice = jsonDecode(body)['choices'][0];
+    var answer = '${choice['message']['content'] ?? ''}'.trim();
+    if (choice['finish_reason'] == 'length' && answer.isNotEmpty) {
+      answer += '\n\n[CUT OFF: the model reached its length limit. Try a model with longer replies.]';
+    }
     return answer.isEmpty ? 'No answer came back. Try another model.' : answer;
   } catch (e) {
     return _connectionError(e);

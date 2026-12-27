@@ -8,6 +8,7 @@ import 'learn.dart';
 import 'audio.dart';
 import 'backup.dart';
 import 'commentary.dart';
+import 'sermon_ai.dart';
 import 'study.dart';
 
 void open(BuildContext c, Ref r) =>
@@ -173,9 +174,17 @@ class _ReaderState extends State<Reader> {
 
   String get passage => [for (final r in picked) '${store.title(r)} ${store.text(r)}', '(${store.label})'].join('\n');
 
+  void sermon(List<Ref> refs) {
+    final book = store.books[b].name;
+    final numbers = [for (final r in refs) r.v + 1];
+    final name = refs.length == store.books[b].chapters[c].length ? '$book ${c + 1}' : '$book ${c + 1}:${numbers.join(', ')}';
+    go(context, SermonCreator(refs, name: name));
+  }
+
   Widget selectionBar() {
     Widget button(IconData i, String tip, VoidCallback f) => IconButton(tooltip: tip, icon: Icon(i), onPressed: f);
     return BottomAppBar(
+        padding: EdgeInsets.zero,
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
       button(Icons.close, 'Cancel', () => setState(selected.clear)),
       Text('${selected.length}'),
@@ -187,6 +196,7 @@ class _ReaderState extends State<Reader> {
               store.highlights[r.key] = Colors.amber.value;
             }
           })),
+      button(Icons.record_voice_over, 'Create sermon', () => sermon(picked)),
       button(Icons.playlist_add, 'Add to collection', () => addToCollection(context, picked)),
     ]));
   }
@@ -255,6 +265,7 @@ class _ReaderState extends State<Reader> {
             ]),
             item(Icons.playlist_add, 'Add to collection', () => addToCollection(context, [r])),
             item(Icons.auto_awesome, 'AI commentary', () => askCommentary(context, r)),
+            item(Icons.record_voice_over, 'Create sermon', () => sermon([r])),
             item(Icons.edit_note, 'Note', () => editNote(r)),
             item(Icons.copy, 'Copy', () => Clipboard.setData(ClipboardData(text: full))),
             item(Icons.share, 'Share', () => Share.share(full)),
@@ -296,6 +307,10 @@ class _ReaderState extends State<Reader> {
               key: ValueKey('$b.$c'),
               padding: const EdgeInsets.all(16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                OutlinedButton.icon(
+                    icon: const Icon(Icons.record_voice_over),
+                    label: const Text('Create sermon from this chapter'),
+                    onPressed: () => sermon([for (var v = 0; v < verses.length; v++) Ref(b, c, v)])),
                 for (var v = 0; v < verses.length; v++)
                   InkWell(
                     key: v == target ? targetKey : null,

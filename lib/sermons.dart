@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'data.dart';
 import 'docx.dart';
+import 'sermon_ai.dart';
 import 'screens.dart';
 
 /// Finds "John 3:16" or "John 3"; null if there is no such place.
@@ -120,6 +121,10 @@ class SermonEditor extends StatelessWidget {
             tooltip: 'Share',
             icon: const Icon(Icons.share),
             onPressed: () => Share.share('${sermon['title']}\n${sermon['speaker']} ${sermon['date']}\n${sermon['passage']}\n\n${sermon['notes']}')),
+        IconButton(
+            tooltip: 'Share as Word file',
+            icon: const Icon(Icons.description),
+            onPressed: () => shareWord(sermon['title']!.isEmpty ? 'Sermon' : sermon['title']!, '${sermon['title']}\n${sermon['speaker']} ${sermon['date']}\n${sermon['passage']}\n\n${sermon['notes']}')),
         IconButton(tooltip: 'Delete', icon: const Icon(Icons.delete_outline), onPressed: () => delete(context)),
       ]),
       body: ListView(padding: const EdgeInsets.all(16), children: [

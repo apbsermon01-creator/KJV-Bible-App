@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
+import 'package:file_selector/file_selector.dart' hide XFile;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -98,6 +100,33 @@ class _BackupPageState extends State<BackupPage> {
 
   void say(String s) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s)));
 
+  Future<void> saveToDrive() async {
+    try {
+      final date = DateTime.now().toString().substring(0, 10);
+      final file = File('${Directory.systemTemp.path}/kjv-bible-backup-$date.json');
+      await file.writeAsString(makeBackup());
+      await Share.shareXFiles([XFile(file.path, mimeType: 'application/json')]);
+    } catch (_) {
+      if (mounted) say('The backup file could not be made.');
+    }
+  }
+
+  Future<void> restoreFromFile() async {
+    try {
+      // Some Drive apps report a .json file as plain or unknown data.
+      final file = await openFile(acceptedTypeGroups: const [
+        XTypeGroup(label: 'Backup', extensions: ['json'], mimeTypes: ['application/json', 'text/plain', 'application/octet-stream'])
+      ]);
+      if (file == null) return;
+      final text = utf8.decode(await file.readAsBytes());
+      if (!mounted) return;
+      field.text = text;
+      await restore();
+    } catch (_) {
+      if (mounted) say('That file could not be read.');
+    }
+  }
+
   Future<void> restore() async {
     final yes = await showDialog<bool>(
         context: context,
@@ -123,6 +152,10 @@ class _BackupPageState extends State<BackupPage> {
       appBar: AppBar(title: const Text('Backup and restore')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         const Text('Back up: send the text to your email or a notes app and keep it private. It contains your notes, sermons and prayers.'),
+        FilledButton.icon(icon: const Icon(Icons.add_to_drive), label: const Text('Save backup to Google Drive'), onPressed: saveToDrive),
+        const Text('In the list that opens, choose Drive, then Save.'),
+        OutlinedButton.icon(icon: const Icon(Icons.cloud_download), label: const Text('Restore from Google Drive'), onPressed: restoreFromFile),
+        const Divider(height: 40),
         FilledButton.icon(icon: const Icon(Icons.share), label: const Text('Share backup'), onPressed: () => Share.share(makeBackup(), subject: 'KJV Bible backup')),
         OutlinedButton.icon(
             icon: const Icon(Icons.copy),

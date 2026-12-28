@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'data.dart';
 import 'ai.dart';
+import 'saved.dart';
 
 // Edit this to match what your church believes.
 const viewpoint = 'Comment from the Absolute Predestinarian ("Absolute") Primitive Baptist position: '
@@ -95,6 +96,7 @@ class TestamentCommentary extends StatelessWidget {
         appBar: AppBar(title: Text(old ? 'Old Testament Commentary' : 'New Testament Commentary', style: const TextStyle(fontSize: 18))),
         body: ListView(children: [
           const Padding(padding: EdgeInsets.all(16), child: Text('A book icon marks a chapter with offline commentary (AI-drafted, not reviewed by an elder). Other chapters ask the AI, which needs internet.')),
+          SavedList(testament: old ? 'old' : 'new'),
           for (var b = old ? 0 : 39; b < (old ? 39 : 66); b++)
             ExpansionTile(title: Text(store.books[b].name), children: [
               Wrap(children: [

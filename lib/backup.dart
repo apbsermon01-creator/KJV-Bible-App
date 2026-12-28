@@ -18,6 +18,7 @@ String makeBackup() => jsonEncode({
       'custom': store.custom.toList(),
       'prayers': store.prayers,
       'sermons': store.sermons,
+      'saved': store.saved,
       'size': store.size,
       'dark': store.dark,
       'last': store.last.key,
@@ -60,6 +61,12 @@ void restoreBackup(String text) {
           for (final s in m['sermons'] as List)
             <String, String>{for (final k in ['title', 'speaker', 'date', 'passage', 'notes']) k: s[k] as String}
         ];
+  final saved = m['saved'] == null
+      ? store.saved
+      : [
+          for (final s in m['saved'] as List)
+            <String, String>{for (final k in ['title', 'testament', 'text']) k: s[k] as String}
+        ];
   final size = (m['size'] as num).toDouble().clamp(15, 35).toDouble();
   final dark = m['dark'] as bool;
   final last = Ref.parse(verse(m['last']));
@@ -76,6 +83,7 @@ void restoreBackup(String text) {
     store.custom = custom;
     store.prayers = prayers;
     store.sermons = sermons;
+    store.saved = saved;
     store.size = size;
     store.dark = dark;
     store.last = last;

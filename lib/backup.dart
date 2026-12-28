@@ -152,6 +152,8 @@ class _BackupPageState extends State<BackupPage> {
       appBar: AppBar(title: const Text('Backup and restore')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         const Text('Back up: send the text to your email or a notes app and keep it private. It contains your notes, sermons and prayers.'),
+        const Text('Automatic: if Google backup is on in your phone’s settings, Android also backs up this app to your Google account, usually about once a day. It is not instant, so save a file before uninstalling.'),
+        const Divider(height: 40),
         FilledButton.icon(icon: const Icon(Icons.add_to_drive), label: const Text('Save backup to Google Drive'), onPressed: saveToDrive),
         const Text('In the list that opens, choose Drive, then Save.'),
         OutlinedButton.icon(icon: const Icon(Icons.cloud_download), label: const Text('Restore from Google Drive'), onPressed: restoreFromFile),

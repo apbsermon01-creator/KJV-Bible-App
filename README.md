@@ -48,3 +48,6 @@ Ilocano: Unlocked Literal Bible, © 2019 Door43 World Missions Community, CC BY-
 Optional. Uses the user's own Gemini API key (free tier has limits; web search needs billing). Everything else works offline. Never put a key in this code.
 
 AI now uses APInex (https://api.apinex.bond/v1) with the user's own key, replacing Gemini.
+
+## Automatic backup
+Uses Android Auto Backup. Restore needs builds signed with the same permanent key.

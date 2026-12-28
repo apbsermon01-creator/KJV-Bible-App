@@ -54,7 +54,7 @@ class _AiPageState extends State<AiPage> {
         const SizedBox(height: 12),
         FilledButton.icon(onPressed: busy ? null : search, icon: const Icon(Icons.search), label: const Text('Search')),
         if (busy) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
-        const Text('App build 0.25', style: TextStyle(fontSize: 12)),
+        const Text('App build 0.26', style: TextStyle(fontSize: 12)),
         SelectableText(answer, style: const TextStyle(fontSize: 17, height: 1.5)),
       ]));
 }

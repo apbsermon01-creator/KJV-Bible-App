@@ -83,3 +83,27 @@ class CommentaryPage extends StatelessWidget {
             }));
   }
 }
+
+/// Every book of one Testament, with built-in or AI commentary by chapter.
+class TestamentCommentary extends StatelessWidget {
+  const TestamentCommentary({super.key, required this.old});
+  final bool old;
+  @override
+  Widget build(BuildContext context) {
+    void go(Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+    return Scaffold(
+        appBar: AppBar(title: Text(old ? 'Old Testament Commentary' : 'New Testament Commentary', style: const TextStyle(fontSize: 18))),
+        body: ListView(children: [
+          const Padding(padding: EdgeInsets.all(16), child: Text('A book icon marks a chapter with offline commentary (AI-drafted, not reviewed by an elder). Other chapters ask the AI, which needs internet.')),
+          for (var b = old ? 0 : 39; b < (old ? 39 : 66); b++)
+            ExpansionTile(title: Text(store.books[b].name), children: [
+              Wrap(children: [
+                for (var c = 0; c < store.books[b].chapters.length; c++)
+                  store.commentary.containsKey('$b.$c')
+                      ? TextButton.icon(icon: const Icon(Icons.menu_book, size: 16), label: Text('${c + 1}'), onPressed: () => go(CommentaryPage(b, c)))
+                      : TextButton(onPressed: () => go(AiPage(start: 'Give a verse-by-verse commentary on ${store.books[b].name} ${c + 1} (KJV).')), child: Text('${c + 1}')),
+              ])
+            ]),
+        ]));
+  }
+}

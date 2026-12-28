@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'commentary.dart';
-import 'apinex.dart';
+import 'gemini.dart';
 
 class AiPage extends StatefulWidget {
   const AiPage({super.key, this.start = ''});
@@ -46,7 +46,7 @@ class _AiPageState extends State<AiPage> {
   Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(title: const Text('AI Bible search')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('Needs internet and your own APInex key (prepaid). Your question goes through APInex, a third-party service, to the model you choose. AI can be wrong, so test it by Scripture.'),
+        const Text('Needs internet and your own Gemini API key from Google AI Studio. Your question is sent to Google; on the free tier Google may use it to improve its products. AI can be wrong, so test it by Scripture.'),
         const SizedBox(height: 12),
         AiSettings(key),
         const SizedBox(height: 12),
@@ -54,7 +54,7 @@ class _AiPageState extends State<AiPage> {
         const SizedBox(height: 12),
         FilledButton.icon(onPressed: busy ? null : search, icon: const Icon(Icons.search), label: const Text('Search')),
         if (busy) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
-        const Text('App build 0.22', style: TextStyle(fontSize: 12)),
+        const Text('App build 0.25', style: TextStyle(fontSize: 12)),
         SelectableText(answer, style: const TextStyle(fontSize: 17, height: 1.5)),
       ]));
 }

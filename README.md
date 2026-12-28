@@ -51,3 +51,5 @@ AI now uses APInex (https://api.apinex.bond/v1) with the user's own key, replaci
 
 ## Automatic backup
 Uses Android Auto Backup. Restore needs builds signed with the same permanent key.
+
+AI uses Gemini again with the user's own key.

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'data.dart';
 import 'docx_write.dart';
-import 'apinex.dart';
+import 'gemini.dart';
 
 const sermonSystem = '''
 Act as an experienced, conservative, Bible-believing Absolute Primitive Baptist preacher, theologian and expository sermon writer. Write a complete ALLITERATED TAGLISH EXPOSITORY SERMON MANUSCRIPT (not just an outline) for an Absolute Primitive Baptist congregation, to be preached for 45 to 60 minutes.
@@ -68,7 +68,7 @@ class _SermonCreatorState extends State<SermonCreator> {
   Future<void> create() async {
     final typed = key.text.trim();
     if (typed.isEmpty) {
-      setState(() => answer = 'Enter your APInex API key.');
+      setState(() => answer = 'Enter your Gemini API key.');
       return;
     }
     setState(() {

@@ -54,7 +54,7 @@ class StudyTab extends StatelessWidget {
   const StudyTab({super.key});
   @override
   Widget build(BuildContext context) => ListView(children: [
-        ListTile(leading: const Icon(Icons.travel_explore), title: const Text('AI Bible search (online)'), onTap: () => go(context, const AiPage())),
+        ListTile(leading: const Icon(Icons.travel_explore), title: const Text('APB Bible Search (online)'), onTap: () => go(context, const AiPage())),
         ListTile(leading: const Icon(Icons.edit_note), title: const Text('Sermon notebook'), onTap: () => go(context, const SermonList())),
         ListTile(leading: const Icon(Icons.comment), title: const Text('Old Testament Commentary'), onTap: () => go(context, const TestamentCommentary(old: true))),
         ListTile(leading: const Icon(Icons.comment), title: const Text('New Testament Commentary'), onTap: () => go(context, const TestamentCommentary(old: false))),

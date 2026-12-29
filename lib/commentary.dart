@@ -154,7 +154,7 @@ class ChapterCommentary extends StatelessWidget {
                         title: Text(s['title']!.isEmpty ? 'Untitled' : s['title']!),
                         subtitle: Text(s['text']!, maxLines: 2, overflow: TextOverflow.ellipsis),
                         onTap: () => go(SavedPage(s))),
-                  ListTile(leading: const Icon(Icons.travel_explore), title: const Text('Ask AI for commentary'), onTap: () => go(AiPage(commentary: true, start: 'Bible study on $name (KJV).'))),
+                  ListTile(leading: const Icon(Icons.travel_explore), title: const Text('Ask APB for Commentary'), onTap: () => go(AiPage(commentary: true, start: 'Bible study on $name (KJV).'))),
                 ])));
   }
 }

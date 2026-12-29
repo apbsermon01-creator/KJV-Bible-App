@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'commentary.dart';
 import 'data.dart';
+import 'gemini.dart';
 
 /// Asks for a title and Testament, then keeps an AI result on the phone.
 Future<void> saveCommentary(BuildContext context, String question, String text) async {
@@ -47,7 +50,7 @@ class SavedList extends StatelessWidget {
       builder: (context, _) {
         final mine = store.saved.where((s) => s['testament'] == testament).toList();
         return ExpansionTile(leading: const Icon(Icons.offline_pin), title: Text('My saved commentary (${mine.length})'), children: [
-          if (mine.isEmpty) const ListTile(title: Text('Save an AI search result to see it here.')),
+          if (mine.isEmpty) const ListTile(title: Text('Save an APB search result to see it here.')),
           for (final s in mine)
             ListTile(
                 title: Text(s['title']!.isEmpty ? 'Untitled' : s['title']!),
@@ -65,7 +68,29 @@ class SavedPage extends StatefulWidget {
 }
 
 class _SavedPageState extends State<SavedPage> {
-  bool editing = false;
+  bool editing = false, busy = false;
+
+  /// Asks for the next part and adds it to this saved entry.
+  Future<void> carryOn() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final key = (await SharedPreferences.getInstance()).getString('geminiKey') ?? '';
+    if (key.isEmpty) {
+      messenger.showSnackBar(const SnackBar(content: Text('Enter your Gemini API key in APB Bible Search first.')));
+      return;
+    }
+    if (!mounted) return;
+    setState(() => busy = true);
+    final text = widget.item['text']!;
+    final tail = text.length > 3000 ? text.substring(text.length - 3000) : text;
+    final next = await askAi(key, studySystem,
+        '${widget.item['title']}\n\nCONTINUE. The previous part ended as below. Go on from the next verse without repeating. If everything is finished, say so.\n\n$tail');
+    // Keep the new part even if this screen was closed while waiting.
+    final failed = next.contains('(Error ') || next.length < 200;
+    if (!failed) store.update(() => widget.item['text'] = '${widget.item['text']}\n\n$next');
+    if (!mounted) return;
+    setState(() => busy = false);
+    if (failed) messenger.showSnackBar(SnackBar(content: Text(next)));
+  }
 
   /// Saves as you type.
   void change(String key, String value) => store.update(() => widget.item[key] = value);
@@ -105,6 +130,11 @@ class _SavedPageState extends State<SavedPage> {
                   Text(widget.item['title']!, style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 12),
                   SelectableText(widget.item['text']!, style: TextStyle(fontSize: store.size - 1, height: 1.5)),
+                  const SizedBox(height: 16),
+                  if (busy)
+                    const Center(child: CircularProgressIndicator())
+                  else
+                    FilledButton.icon(onPressed: carryOn, icon: const Icon(Icons.play_arrow), label: const Text('CONTINUE')),
                 ]));
 }
 

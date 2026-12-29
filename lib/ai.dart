@@ -4,7 +4,8 @@ import 'saved.dart';
 import 'gemini.dart';
 
 class AiPage extends StatefulWidget {
-  const AiPage({super.key, this.start = ''});
+  const AiPage({super.key, this.start = '', this.commentary = false});
+  final bool commentary;
   final String start;
   @override
   State<AiPage> createState() => _AiPageState();
@@ -34,7 +35,9 @@ class _AiPageState extends State<AiPage> {
       answer = '';
     });
     final result = await askAi(key.text.trim(),
-        '$viewpoint Quote Scripture from the KJV. Separate Scripture from interpretation and say when you are unsure.',
+        widget.commentary || question.text.startsWith('Bible study')
+            ? studySystem
+            : '$viewpoint Quote Scripture from the KJV. Separate Scripture from interpretation and say when you are unsure.',
         question.text.trim());
     if (!mounted) return;
     setState(() {
@@ -55,7 +58,7 @@ class _AiPageState extends State<AiPage> {
         const SizedBox(height: 12),
         FilledButton.icon(onPressed: busy ? null : search, icon: const Icon(Icons.search), label: const Text('Search')),
         if (busy) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
-        const Text('App build 0.28', style: TextStyle(fontSize: 12)),
+        const Text('App build 0.29', style: TextStyle(fontSize: 12)),
         if (answer.length > 100 && !answer.contains('(Error '))
           FilledButton.tonalIcon(onPressed: () => saveCommentary(context, question.text, answer), icon: const Icon(Icons.bookmark_add), label: const Text('Save to commentary')),
         SelectableText(answer, style: const TextStyle(fontSize: 17, height: 1.5)),

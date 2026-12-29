@@ -113,17 +113,48 @@ class TestamentCommentary extends StatelessWidget {
     return Scaffold(
         appBar: AppBar(title: Text(old ? 'Old Testament Commentary' : 'New Testament Commentary', style: const TextStyle(fontSize: 18))),
         body: ListView(children: [
-          const Padding(padding: EdgeInsets.all(16), child: Text('A book icon marks a chapter with offline commentary (AI-drafted, not reviewed by an elder). Other chapters ask the AI, which needs internet.')),
+          const Padding(padding: EdgeInsets.all(16), child: Text('A book icon marks a chapter with commentary you can read offline. AI commentary is not reviewed by an elder.')),
           SavedList(testament: old ? 'old' : 'new'),
           for (var b = old ? 0 : 39; b < (old ? 39 : 66); b++)
             ExpansionTile(title: Text(store.books[b].name), children: [
               Wrap(children: [
                 for (var c = 0; c < store.books[b].chapters.length; c++)
-                  store.commentary.containsKey('$b.$c')
-                      ? TextButton.icon(icon: const Icon(Icons.menu_book, size: 16), label: Text('${c + 1}'), onPressed: () => go(CommentaryPage(b, c)))
-                      : TextButton(onPressed: () => go(AiPage(commentary: true, start: 'Bible study on ${store.books[b].name} ${c + 1} (KJV).')), child: Text('${c + 1}')),
+                  ListenableBuilder(
+                      listenable: store,
+                      builder: (context, _) {
+                        void tap() => go(ChapterCommentary(b, c));
+                        return store.commentary.containsKey('$b.$c') || savedFor(b, c).isNotEmpty
+                            ? TextButton.icon(icon: const Icon(Icons.menu_book, size: 16), label: Text('${c + 1}'), onPressed: tap)
+                            : TextButton(onPressed: tap, child: Text('${c + 1}'));
+                      }),
               ])
             ]),
         ]));
+  }
+}
+
+/// Everything kept for one chapter, and a way to ask for more.
+class ChapterCommentary extends StatelessWidget {
+  const ChapterCommentary(this.b, this.c, {super.key});
+  final int b, c;
+  @override
+  Widget build(BuildContext context) {
+    final name = '${store.books[b].name} ${c + 1}';
+    void go(Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+    return Scaffold(
+        appBar: AppBar(title: Text(name)),
+        body: ListenableBuilder(
+            listenable: store,
+            builder: (context, _) => ListView(children: [
+                  if (store.commentary.containsKey('$b.$c'))
+                    ListTile(leading: const Icon(Icons.menu_book), title: const Text('Built-in commentary'), onTap: () => go(CommentaryPage(b, c))),
+                  for (final s in savedFor(b, c))
+                    ListTile(
+                        leading: const Icon(Icons.offline_pin),
+                        title: Text(s['title']!.isEmpty ? 'Untitled' : s['title']!),
+                        subtitle: Text(s['text']!, maxLines: 2, overflow: TextOverflow.ellipsis),
+                        onTap: () => go(SavedPage(s))),
+                  ListTile(leading: const Icon(Icons.travel_explore), title: const Text('Ask AI for commentary'), onTap: () => go(AiPage(commentary: true, start: 'Bible study on $name (KJV).'))),
+                ])));
   }
 }

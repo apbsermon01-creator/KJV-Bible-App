@@ -65,7 +65,7 @@ class _AiPageState extends State<AiPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(title: const Text('AI Bible search')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 32 + MediaQuery.of(context).viewPadding.bottom), children: [
         const Text('Needs internet and your own Gemini API key from Google AI Studio. Your question is sent to Google; on the free tier Google may use it to improve its products. AI can be wrong, so test it by Scripture.'),
         const SizedBox(height: 12),
         AiSettings(key),
@@ -74,11 +74,13 @@ class _AiPageState extends State<AiPage> {
         const SizedBox(height: 12),
         FilledButton.icon(onPressed: busy ? null : search, icon: const Icon(Icons.search), label: const Text('Search')),
         if (busy) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
-        const Text('App build 0.30', style: TextStyle(fontSize: 12)),
+        const Text('App build 0.31', style: TextStyle(fontSize: 12)),
         if (answer.length > 100 && !answer.contains('(Error '))
           FilledButton.tonalIcon(onPressed: () => saveCommentary(context, question.text, answer), icon: const Icon(Icons.bookmark_add), label: const Text('Save to commentary')),
         SelectableText(answer, style: const TextStyle(fontSize: 17, height: 1.5)),
         if (study && !busy && answer.length > 100 && !answer.contains('(Error '))
           OutlinedButton.icon(onPressed: carryOn, icon: const Icon(Icons.play_arrow), label: const Text('CONTINUE')),
+        if (!busy && answer.length > 100 && !answer.contains('(Error '))
+          FilledButton.tonalIcon(onPressed: () => saveCommentary(context, question.text, answer), icon: const Icon(Icons.bookmark_add), label: const Text('Save to commentary')),
       ]));
 }

@@ -88,8 +88,7 @@ class _SavedPageState extends State<SavedPage> {
         IconButton(tooltip: editing ? 'Done' : 'Edit', icon: Icon(editing ? Icons.check : Icons.edit), onPressed: () => setState(() => editing = !editing)),
         IconButton(tooltip: 'Delete', icon: const Icon(Icons.delete_outline), onPressed: delete),
       ]),
-      body: ListView(
-          padding: const EdgeInsets.all(16),
+      body: ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 32 + MediaQuery.of(context).viewPadding.bottom),
           children: editing
               ? [
                   TextFormField(initialValue: widget.item['title'], decoration: const InputDecoration(labelText: 'Title'), onChanged: (v) => change('title', v)),
@@ -178,3 +177,6 @@ class VerseComment extends StatelessWidget {
                 child: TextButton.icon(icon: const Icon(Icons.edit, size: 18), label: Text(store.edits.containsKey(verse.key) ? 'Edit (changed by you)' : 'Edit'), onPressed: () => edit(context))),
           ]));
 }
+
+List<Map<String, String>> savedFor(int b, int c) =>
+    store.saved.where((s) => (s['chapter'] ?? chapterIn(s['title']!)) == '$b.$c').toList();

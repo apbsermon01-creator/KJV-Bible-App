@@ -97,7 +97,7 @@ class _SermonCreatorState extends State<SermonCreator> {
   @override
   Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(title: const Text('AI sermon creator')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 32 + MediaQuery.of(context).viewPadding.bottom), children: [
         Text(widget.name, style: Theme.of(context).textTheme.titleLarge),
         const Text('Needs internet. AI can be wrong: check the doctrine, references and Greek or Hebrew before preaching.'),
         const SizedBox(height: 12),

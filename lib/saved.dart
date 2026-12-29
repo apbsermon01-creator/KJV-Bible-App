@@ -31,7 +31,7 @@ Future<void> saveCommentary(BuildContext context, String question, String text) 
                 ],
               )));
   if (yes != true) return;
-  store.update(() => store.saved.insert(0, {'title': title.trim(), 'testament': testament, 'text': text}));
+  store.update(() => store.saved.insert(0, {'title': title.trim(), 'testament': testament, 'text': text, 'chapter': chapterIn('$title\n$question')}));
   if (context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved. Find it in Study, under that Testament’s commentary.')));
   }
@@ -93,6 +93,12 @@ class _SavedPageState extends State<SavedPage> {
           children: editing
               ? [
                   TextFormField(initialValue: widget.item['title'], decoration: const InputDecoration(labelText: 'Title'), onChanged: (v) => change('title', v)),
+                  TextFormField(
+                      decoration: const InputDecoration(labelText: 'Show in chapter, e.g. John 3'),
+                      onChanged: (v) {
+                        final at = chapterIn(v);
+                        if (at.isNotEmpty) change('chapter', at);
+                      }),
                   const SizedBox(height: 12),
                   TextFormField(initialValue: widget.item['text'], minLines: 10, maxLines: null, decoration: const InputDecoration(border: OutlineInputBorder()), onChanged: (v) => change('text', v)),
                 ]
@@ -101,4 +107,74 @@ class _SavedPageState extends State<SavedPage> {
                   const SizedBox(height: 12),
                   SelectableText(widget.item['text']!, style: TextStyle(fontSize: store.size - 1, height: 1.5)),
                 ]));
+}
+
+/// "b.c" for the first book-and-chapter named in the text, or ''.
+String chapterIn(String text) {
+  final low = text.toLowerCase();
+  var found = '';
+  var longest = 0;
+  for (var b = 0; b < store.books.length; b++) {
+    final name = store.books[b].name.toLowerCase();
+    final m = RegExp('\\b${RegExp.escape(name)}\\s+(\\d+)').firstMatch(low);
+    if (m == null || name.length <= longest) continue;
+    final c = int.parse(m[1]!) - 1;
+    if (c < 0 || c >= store.books[b].chapters.length) continue;
+    found = '$b.$c';
+    longest = name.length;
+  }
+  return found;
+}
+
+/// Saved commentary for the chapter being read.
+class ChapterSaved extends StatelessWidget {
+  const ChapterSaved(this.b, this.c, {super.key});
+  final int b, c;
+  @override
+  Widget build(BuildContext context) {
+    final mine = store.saved.where((s) => (s['chapter'] ?? chapterIn(s['title']!)) == '$b.$c').toList();
+    if (mine.isEmpty) return const SizedBox.shrink();
+    return Card(
+        child: ExpansionTile(leading: const Icon(Icons.offline_pin), title: Text('Saved commentary (${mine.length})'), children: [
+      for (final s in mine)
+        ListTile(
+            title: Text(s['title']!.isEmpty ? 'Untitled' : s['title']!),
+            trailing: const Icon(Icons.edit),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SavedPage(s)))),
+    ]));
+  }
+}
+
+/// A built-in verse comment that the reader can change, and put back.
+class VerseComment extends StatelessWidget {
+  const VerseComment(this.verse, this.original, {super.key});
+  final Ref verse;
+  final String original;
+
+  Future<void> edit(BuildContext context) async {
+    var text = store.edits[verse.key] ?? original;
+    final result = await showDialog<String>(
+        context: context,
+        builder: (d) => AlertDialog(
+              title: Text(store.title(verse)),
+              content: TextFormField(initialValue: text, minLines: 4, maxLines: 10, onChanged: (t) => text = t),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(d, original), child: const Text('Restore original')),
+                TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
+                TextButton(onPressed: () => Navigator.pop(d, text), child: const Text('Save')),
+              ],
+            ));
+    if (result == null) return;
+    store.update(() => result == original || result.trim().isEmpty ? store.edits.remove(verse.key) : store.edits[verse.key] = result);
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+      listenable: store,
+      builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(store.edits[verse.key] ?? original, style: TextStyle(fontSize: store.size - 2, height: 1.5)),
+            Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(icon: const Icon(Icons.edit, size: 18), label: Text(store.edits.containsKey(verse.key) ? 'Edit (changed by you)' : 'Edit'), onPressed: () => edit(context))),
+          ]));
 }

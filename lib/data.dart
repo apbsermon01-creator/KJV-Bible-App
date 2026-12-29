@@ -62,6 +62,7 @@ class Store extends ChangeNotifier {
   }
 
   List<Map<String, String>> saved = [];
+  Map<String, String> edits = {};
   double size = 19;
   bool dark = false;
   Ref last = const Ref(0, 0, 0);
@@ -102,6 +103,7 @@ class Store extends ChangeNotifier {
       for (final s in jsonDecode(_p.getString('savedCommentary') ?? '[]') as List)
         Map<String, String>.from(s)
     ];
+    edits = Map<String, String>.from(jsonDecode(_p.getString('edits') ?? '{}'));
     size = _p.getDouble('size') ?? 19;
     dark = _p.getBool('dark') ?? false;
     last = Ref.parse(_p.getString('last') ?? '0.0.0');
@@ -148,6 +150,7 @@ class Store extends ChangeNotifier {
     _string('prayers', jsonEncode(prayers));
     if (listen != null) _string('listen', listen!.key);
     _string('sermons', jsonEncode(sermons));
+    _string('edits', jsonEncode(edits));
     _string('savedCommentary', jsonEncode(saved));
     _p.setDouble('size', size);
     _p.setBool('dark', dark);

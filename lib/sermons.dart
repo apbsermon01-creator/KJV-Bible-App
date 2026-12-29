@@ -18,6 +18,8 @@ Ref? findPassage(String input) {
   return Ref(b, c, v);
 }
 
+const categories = ['Expository Sermon', 'Topical Sermon', 'Series Sermon'];
+
 class SermonList extends StatelessWidget {
   const SermonList({super.key});
 
@@ -74,11 +76,18 @@ class SermonList extends StatelessWidget {
           builder: (context, _) => store.sermons.isEmpty
               ? const Center(child: Text('No sermon notes yet.'))
               : ListView(padding: const EdgeInsets.only(bottom: 90), children: [
-                  for (final s in store.sermons)
+                  for (final group in [...categories, ''])
+                    ExpansionTile(
+                        key: PageStorageKey('cat$group'),
+                        initiallyExpanded: true,
+                        title: Text('${group.isEmpty ? 'Uncategorized' : group} (${store.sermons.where((s) => (s['category'] ?? '') == group).length})'),
+                        children: [
+                  for (final s in store.sermons.where((s) => (s['category'] ?? '') == group))
                     ListTile(
                         title: Text(s['title']!.isEmpty ? 'Untitled sermon' : s['title']!),
                         subtitle: Text([s['date'], s['speaker'], s['passage']].where((x) => x!.isNotEmpty).join(' · ')),
                         onTap: () => edit(context, s)),
+                        ]),
                 ])));
 }
 
@@ -129,6 +138,13 @@ class SermonEditor extends StatelessWidget {
       ]),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         input('title', 'Title'),
+        Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: DropdownButtonFormField<String>(
+                value: categories.contains(sermon['category']) ? sermon['category'] : null,
+                decoration: const InputDecoration(labelText: 'Category', border: OutlineInputBorder()),
+                items: [for (final c in categories) DropdownMenuItem(value: c, child: Text(c))],
+                onChanged: (c) => change('category', c!))),
         input('speaker', 'Preacher'),
         input('date', 'Date'),
         input('passage', 'Bible passage, e.g. John 3:16'),

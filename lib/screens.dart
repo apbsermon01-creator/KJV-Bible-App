@@ -8,6 +8,7 @@ import 'learn.dart';
 import 'audio.dart';
 import 'backup.dart';
 import 'commentary.dart';
+import 'saved.dart';
 import 'sermon_ai.dart';
 import 'study.dart';
 
@@ -307,6 +308,7 @@ class _ReaderState extends State<Reader> {
               key: ValueKey('$b.$c'),
               padding: const EdgeInsets.all(16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                ChapterSaved(b, c),
                 OutlinedButton.icon(
                     icon: const Icon(Icons.record_voice_over),
                     label: const Text('Create sermon from this chapter'),
@@ -319,7 +321,15 @@ class _ReaderState extends State<Reader> {
                     child: Container(
                       color: selected.contains(v) ? Theme.of(context).colorScheme.primaryContainer : store.highlights['$b.$c.$v'] == null ? null : Color(store.highlights['$b.$c.$v']!).withAlpha(70),
                       padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Text('${v + 1}  ${verses[v]}${store.marks.contains('$b.$c.$v') ? '  🔖' : ''}', style: TextStyle(fontSize: store.size, height: 1.5, fontFamily: 'serif')),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Text('${v + 1}  ${verses[v]}${store.marks.contains('$b.$c.$v') ? '  🔖' : ''}', style: TextStyle(fontSize: store.size, height: 1.5, fontFamily: 'serif')),
+                        if (store.notes['$b.$c.$v'] != null)
+                          InkWell(
+                              onTap: () => editNote(Ref(b, c, v)),
+                              child: Padding(
+                                  padding: const EdgeInsets.all(8),
+                                  child: Text('✎ ${store.notes['$b.$c.$v']}', style: TextStyle(fontSize: store.size - 3, fontStyle: FontStyle.italic)))),
+                      ]),
                     ),
                   ),
               ])),

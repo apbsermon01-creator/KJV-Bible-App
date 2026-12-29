@@ -79,7 +79,7 @@ class CommentaryPage extends StatelessWidget {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         Text('${store.title(r)}  ${store.books[r.b].chapters[r.c][r.v]}', style: TextStyle(fontSize: store.size - 2, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 8),
-                        Text(notes[i - 1], style: TextStyle(fontSize: store.size - 2, height: 1.5)),
+                        VerseComment(r, notes[i - 1]),
                       ])));
             }));
   }

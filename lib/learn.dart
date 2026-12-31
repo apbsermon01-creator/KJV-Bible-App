@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'data.dart';
+import 'bible_topics.dart';
 import 'screens.dart';
 import 'sermons.dart';
 import 'ai.dart';
@@ -63,10 +64,7 @@ class StudyTab extends StatelessWidget {
           for (final r in {...store.marks.map(Ref.parse).map((r) => r.key), for (final t in topics.values) ref(t.first).key})
             ListTile(title: Text(store.title(Ref.parse(r))), onTap: () => go(context, Memorise(Ref.parse(r)))),
         ]),
-        ExpansionTile(leading: const Icon(Icons.topic), title: const Text('Bible topics'), children: [
-          for (final t in topics.entries)
-            ExpansionTile(title: Text(t.key), children: [for (final s in t.value) verseTile(context, ref(s))]),
-        ]),
+        ListTile(leading: const Icon(Icons.topic), title: const Text('100 Bible topics'), onTap: () => go(context, const BibleTopics())),
         ExpansionTile(leading: const Icon(Icons.people), title: const Text('Character studies'), children: [
           for (final p in people)
             ListTile(title: Text(p[0]), subtitle: Text('${p[1]}\nStart at ${p[2]}'), onTap: () => open(context, ref(p[2]))),

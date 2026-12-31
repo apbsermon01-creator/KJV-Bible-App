@@ -37,8 +37,11 @@ class _DevotionState extends State<Devotion> {
   String text = '', note = '';
   bool busy = false;
 
-  String get saveKey => 'devotion.$date.${widget.verse.key}';
-  String get kjv => store.books[widget.verse.b].chapters[widget.verse.c][widget.verse.v];
+  String get saveKey => 'devotion.$date.${widget.verse.key}.${widget.verse.n}';
+  String get kjv {
+    final r = widget.verse;
+    return store.books[r.b].chapters[r.c].sublist(r.v, r.v + r.n).join(' ');
+  }
 
   @override
   void initState() {

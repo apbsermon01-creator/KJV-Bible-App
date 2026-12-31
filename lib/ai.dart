@@ -74,7 +74,7 @@ class _AiPageState extends State<AiPage> {
         const SizedBox(height: 12),
         FilledButton.icon(onPressed: busy ? null : search, icon: const Icon(Icons.search), label: const Text('Search')),
         if (busy) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
-        const Text('App build 0.32', style: TextStyle(fontSize: 12)),
+        const Text('App build 0.33', style: TextStyle(fontSize: 12)),
         if (answer.length > 100 && !answer.contains('(Error '))
           FilledButton.tonalIcon(onPressed: () => saveCommentary(context, question.text, answer), icon: const Icon(Icons.bookmark_add), label: const Text('Save to commentary')),
         SelectableText(answer, style: const TextStyle(fontSize: 17, height: 1.5)),

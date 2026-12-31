@@ -9,6 +9,7 @@ import 'audio.dart';
 import 'backup.dart';
 import 'commentary.dart';
 import 'saved.dart';
+import 'devotion.dart';
 import 'sermon_ai.dart';
 import 'study.dart';
 
@@ -38,6 +39,7 @@ class _ShellState extends State<Shell> {
             Card(child: Column(children: [
               const Padding(padding: EdgeInsets.only(top: 12), child: Text('Verse of the Day')),
               verseTile(context, store.verseOfDay()),
+              TextButton.icon(icon: const Icon(Icons.wb_sunny), label: const Text('Today’s devotional'), onPressed: () => go(context, Devotion(store.verseOfDay()))),
             ])),
             Card(child: ListTile(
               leading: const Icon(Icons.local_fire_department),
